@@ -88,7 +88,7 @@
 <header>
   <h1>Avalanche Operations Consultants · Sample Dashboards</h1>
   <span class="note">Sample data from a 2026 operation. Names and operational areas are generic.</span>
-  <div class="tabs"><button id="tabAv" class="on">Avalanche Map</button><button id="tabSp">Study Plot</button></div>
+  <div class="tabs"><button id="tabAv" class="on">Avalanche Map</button><button id="tabOb">Field Observations</button><button id="tabSp">Study Plot</button></div>
 </header>
 
 <div id="avPage" class="page on">
@@ -96,11 +96,14 @@
     <div id="map"></div>
     <div id="nomap" class="nomap" style="display:none"><div style="max-width:360px"><p style="font-weight:600">Add a Mapbox token to show the map</p><p style="font-size:14px;color:#4b5563">Paste a public Mapbox token (it starts with pk.) into MAPBOX_TOKEN at the top of the script.</p></div></div>
     <div class="panel">
-      <h2>Avalanche Map</h2>
-      <p class="legend"><span class="dot" style="background:#E0123C"></span><span id="nAv">0</span> avalanche observations</p>
-      <p class="legend"><span class="dot" style="background:#2563EB"></span><span id="nObs">0</span> field observations</p>
+      <h2 id="panelTitle">Avalanche Map</h2>
+      <p class="legend" id="legAv"><span class="dot" style="background:#E0123C"></span><span id="nAv">0</span> avalanche observations</p>
+      <p class="legend" id="legObs" style="display:none"><span class="dot" style="background:#2563EB"></span><span id="nObs">0</span> field observations</p>
+      <div id="obsDates" style="display:none">
+        <label class="f">Start date<input type="date" id="oStart"></label>
+        <label class="f">End date<input type="date" id="oEnd"></label>
+      </div>
       <button class="btn" id="satBtn">Satellite View</button>
-      <button class="btn" id="obsBtn"><span class="dot" style="background:#2563EB;width:10px;height:10px"></span><span>Hide field observations</span></button>
     </div>
     <div class="card" id="card"><button class="x" id="cardX" aria-label="Close">×</button><h3 id="cardT"></h3><dl id="cardD"></dl></div>
   </div>
@@ -169,9 +172,10 @@ const FILTERS = [
   {key:'reached_road',label:'Reached road?',all:'All options'},
 ];
 const AV = DATA.avalanches, OBS = DATA.field_obs;
-const allDates = [...AV, ...OBS].map(a => a.date).sort();
-const DEF = {start: allDates[0], end: allDates[allDates.length - 1]};
-let range = {...DEF}, filters = {}, satellite = false, showObs = true;
+const avDates = AV.map(a => a.date).sort(), obDates = OBS.map(o => o.date).sort();
+const DEF = {start: avDates[0], end: avDates[avDates.length - 1]};
+const ODEF = {start: obDates[0], end: obDates[obDates.length - 1]};
+let range = {...DEF}, oRange = {...ODEF}, filters = {}, satellite = false, mode = 'av';
 
 const fmtDate = s => { if (!s) return ''; const [y,m,d] = s.split('-'); return `${+m}/${+d}/${y}`; };
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -181,7 +185,7 @@ const fv = (a, k) => a[k] == null ? '' : String(a[k]);
 function filtered() {
   return AV.filter(a => a.date >= range.start && a.date <= range.end && FILTERS.every(({key}) => !filters[key] || fv(a,key) === filters[key]));
 }
-function obsFiltered() { return OBS.filter(o => o.date >= range.start && o.date <= range.end); }
+function obsFiltered() { return OBS.filter(o => o.date >= oRange.start && o.date <= oRange.end); }
 
 function countRows(list, key, fallback, limit) {
   const m = new Map();
@@ -202,7 +206,7 @@ function renderSidebar() {
   document.getElementById('kTot').textContent = list.length;
   document.getElementById('kSum').textContent = list.reduce((s,a) => s + (a.n||0), 0);
   document.getElementById('nAv').textContent = list.length;
-  document.getElementById('nObs').textContent = showObs ? obsFiltered().length : 0;
+  document.getElementById('nObs').textContent = obsFiltered().length;
   document.getElementById('dBtn').textContent = fmtRange(range.start, range.end) + ' ▾';
   const n = FILTERS.filter(f => filters[f.key]).length;
   document.getElementById('fBtn').textContent = 'Filters' + (n ? ` (${n})` : '');
@@ -242,9 +246,9 @@ function addLayers() {
   map.setTerrain({source:'mapbox-dem', exaggeration:2});
   if (!map.getLayer('sky')) map.addLayer({id:'sky', type:'sky', paint:{'sky-type':'atmosphere','sky-atmosphere-sun-intensity':10}});
   if (!map.getSource('fobs')) map.addSource('fobs', {type:'geojson', data: gj(obsFiltered(),'obs')});
-  if (!map.getLayer('fobs-circles')) map.addLayer({id:'fobs-circles', type:'circle', source:'fobs', layout:{visibility: showObs?'visible':'none'}, paint:{'circle-radius':8,'circle-color':OBS_COLOR,'circle-stroke-color':'#ffffff','circle-stroke-width':2.5}});
+  if (!map.getLayer('fobs-circles')) map.addLayer({id:'fobs-circles', type:'circle', source:'fobs', layout:{visibility: mode==='obs'?'visible':'none'}, paint:{'circle-radius':8,'circle-color':OBS_COLOR,'circle-stroke-color':'#ffffff','circle-stroke-width':2.5}});
   if (!map.getSource('obs')) map.addSource('obs', {type:'geojson', data: gj(filtered(),'av')});
-  if (!map.getLayer('obs-circles')) map.addLayer({id:'obs-circles', type:'circle', source:'obs', paint:{'circle-radius':11,'circle-color':PIN_COLOR,'circle-stroke-color':'#ffffff','circle-stroke-width':3}});
+  if (!map.getLayer('obs-circles')) map.addLayer({id:'obs-circles', type:'circle', source:'obs', layout:{visibility: mode==='av'?'visible':'none'}, paint:{'circle-radius':11,'circle-color':PIN_COLOR,'circle-stroke-color':'#ffffff','circle-stroke-width':3}});
 }
 function initMap() {
   if (!MAPBOX_TOKEN || MAPBOX_TOKEN.indexOf('pk.') !== 0) { document.getElementById('nomap').style.display = 'flex'; return; }
@@ -273,7 +277,8 @@ function update() {
   if (map && map.getSource('obs')) {
     map.getSource('obs').setData(gj(filtered(),'av'));
     map.getSource('fobs').setData(gj(obsFiltered(),'obs'));
-    map.setLayoutProperty('fobs-circles', 'visibility', showObs ? 'visible' : 'none');
+    map.setLayoutProperty('fobs-circles', 'visibility', mode === 'obs' ? 'visible' : 'none');
+    map.setLayoutProperty('obs-circles', 'visibility', mode === 'av' ? 'visible' : 'none');
   }
 }
 
@@ -282,11 +287,21 @@ document.getElementById('satBtn').onclick = () => {
   document.getElementById('satBtn').textContent = satellite ? 'Topographic View' : 'Satellite View';
   if (map) map.setStyle(satellite ? SATELLITE_STYLE : TOPO_STYLE);
 };
-document.getElementById('obsBtn').onclick = () => {
-  showObs = !showObs;
-  document.querySelector('#obsBtn span:last-child').textContent = showObs ? 'Hide field observations' : 'Show field observations';
+const oStart = document.getElementById('oStart'), oEnd = document.getElementById('oEnd');
+oStart.value = ODEF.start; oEnd.value = ODEF.end;
+oStart.onchange = oEnd.onchange = () => { oRange = {start: oStart.value || ODEF.start, end: oEnd.value || ODEF.end}; update(); };
+function setMapMode(m) {
+  mode = m;
+  const av = m === 'av';
+  document.getElementById('panelTitle').textContent = av ? 'Avalanche Map' : 'Field Observations Map';
+  document.getElementById('legAv').style.display = av ? '' : 'none';
+  document.getElementById('legObs').style.display = av ? 'none' : '';
+  document.getElementById('obsDates').style.display = av ? 'none' : '';
+  document.querySelector('#avPage aside').style.display = av ? '' : 'none';
+  document.getElementById('card').style.display = 'none';
   update();
-};
+  if (map) setTimeout(() => map.resize(), 0);
+}
 document.getElementById('cardX').onclick = () => document.getElementById('card').style.display = 'none';
 document.getElementById('fBtn').onclick = () => { const b = document.getElementById('fBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
 document.getElementById('fClear').onclick = () => { filters = {}; renderFilters(); update(); };
@@ -349,18 +364,22 @@ document.getElementById('csvBtn').onclick = () => {
 /* ---------- Tabs ---------- */
 let studyDrawn = false;
 function tab(which) {
-  const av = which === 'av';
-  document.getElementById('avPage').classList.toggle('on', av); document.getElementById('spPage').classList.toggle('on', !av);
-  document.getElementById('tabAv').classList.toggle('on', av); document.getElementById('tabSp').classList.toggle('on', !av);
-  if (!av && !studyDrawn) { renderStudy(); studyDrawn = true; }
-  if (av && map) map.resize();
-  history.replaceState(null, '', av ? '#avalanches' : '#study-plot');
+  const isMap = which !== 'sp';
+  document.getElementById('avPage').classList.toggle('on', isMap); document.getElementById('spPage').classList.toggle('on', !isMap);
+  document.getElementById('tabAv').classList.toggle('on', which === 'av');
+  document.getElementById('tabOb').classList.toggle('on', which === 'obs');
+  document.getElementById('tabSp').classList.toggle('on', which === 'sp');
+  if (isMap) setMapMode(which);
+  if (!isMap && !studyDrawn) { renderStudy(); studyDrawn = true; }
+  history.replaceState(null, '', which === 'av' ? '#avalanches' : which === 'obs' ? '#field-observations' : '#study-plot');
 }
 document.getElementById('tabAv').onclick = () => tab('av');
+document.getElementById('tabOb').onclick = () => tab('obs');
 document.getElementById('tabSp').onclick = () => tab('sp');
 
 renderFilters(); renderSidebar(); initMap();
 if (location.hash === '#study-plot') tab('sp');
+else if (location.hash === '#field-observations') tab('obs');
 </script>
 </body>
 </html>
