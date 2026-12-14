@@ -239,7 +239,7 @@ let map = null;
 const gj = (list, kind) => ({type:'FeatureCollection', features: list.map((o,i) => ({type:'Feature', properties:{i: kind==='av' ? o.id : i}, geometry:{type:'Point', coordinates:[o.lon,o.lat]}}))});
 function addLayers() {
   if (!map.getSource('mapbox-dem')) map.addSource('mapbox-dem', {type:'raster-dem', url:'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize:512, maxzoom:14});
-  map.setTerrain({source:'mapbox-dem', exaggeration:1.3});
+  map.setTerrain({source:'mapbox-dem', exaggeration:2});
   if (!map.getLayer('sky')) map.addLayer({id:'sky', type:'sky', paint:{'sky-type':'atmosphere','sky-atmosphere-sun-intensity':10}});
   if (!map.getSource('fobs')) map.addSource('fobs', {type:'geojson', data: gj(obsFiltered(),'obs')});
   if (!map.getLayer('fobs-circles')) map.addLayer({id:'fobs-circles', type:'circle', source:'fobs', layout:{visibility: showObs?'visible':'none'}, paint:{'circle-radius':8,'circle-color':OBS_COLOR,'circle-stroke-color':'#ffffff','circle-stroke-width':2.5}});
@@ -249,14 +249,14 @@ function addLayers() {
 function initMap() {
   if (!MAPBOX_TOKEN || MAPBOX_TOKEN.indexOf('pk.') !== 0) { document.getElementById('nomap').style.display = 'flex'; return; }
   mapboxgl.accessToken = MAPBOX_TOKEN;
-  map = new mapboxgl.Map({container:'map', style:TOPO_STYLE, center:[-71.315,-41.502], zoom:12.6, pitch:55, bearing:0, maxPitch:80});
+  map = new mapboxgl.Map({container:'map', style:TOPO_STYLE, center:[-71.315,-41.502], zoom:12.8, pitch:68, bearing:0, maxPitch:85});
   map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}), 'top-right');
   map.on('style.load', addLayers);
   map.on('load', () => {
     const pts = [...AV, ...OBS].map(o => [o.lon, o.lat]);
     const b = pts.reduce((bb,c) => bb.extend(c), new mapboxgl.LngLatBounds(pts[0], pts[0]));
     // Start close in like the Airtable map (zoom 13, pitch 55) so the 3D terrain reads clearly
-    map.jumpTo({center: b.getCenter(), zoom: 13, pitch: 55, bearing: 0});
+    map.jumpTo({center: b.getCenter(), zoom: 12.8, pitch: 68, bearing: 0});
   });
   const hoverable = window.matchMedia('(hover: hover)').matches;
   const pick = (layer, cb) => {
