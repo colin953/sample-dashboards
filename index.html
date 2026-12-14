@@ -255,7 +255,8 @@ function initMap() {
   map.on('load', () => {
     const pts = [...AV, ...OBS].map(o => [o.lon, o.lat]);
     const b = pts.reduce((bb,c) => bb.extend(c), new mapboxgl.LngLatBounds(pts[0], pts[0]));
-    map.fitBounds(b, {padding:60, maxZoom:15, duration:0}); map.setPitch(55);
+    // Start close in like the Airtable map (zoom 13, pitch 55) so the 3D terrain reads clearly
+    map.jumpTo({center: b.getCenter(), zoom: 13, pitch: 55, bearing: 0});
   });
   const hoverable = window.matchMedia('(hover: hover)').matches;
   const pick = (layer, cb) => {
