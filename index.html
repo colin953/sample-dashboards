@@ -242,7 +242,7 @@ function obsCard(o) {
 let map = null;
 const gj = (list, kind) => ({type:'FeatureCollection', features: list.map((o,i) => ({type:'Feature', properties:{i: kind==='av' ? o.id : i}, geometry:{type:'Point', coordinates:[o.lon,o.lat]}}))});
 function addLayers() {
-  if (!map.getSource('mapbox-dem')) map.addSource('mapbox-dem', {type:'raster-dem', url:'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize:512, maxzoom:14});
+  if (!map.getSource('mapbox-dem')) map.addSource('mapbox-dem', {type:'raster-dem', tiles:['https://api.mapbox.com/v4/mapbox.mapbox-terrain-dem-v1/{z}/{x}/{y}.webp?access_token=' + MAPBOX_TOKEN], tileSize:256, maxzoom:14, encoding:'mapbox'});
   map.setTerrain({source:'mapbox-dem', exaggeration:2});
   if (!map.getLayer('sky')) map.addLayer({id:'sky', type:'sky', paint:{'sky-type':'atmosphere','sky-atmosphere-sun-intensity':10}});
   if (!map.getSource('fobs')) map.addSource('fobs', {type:'geojson', data: gj(obsFiltered(),'obs')});
