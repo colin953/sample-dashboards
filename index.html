@@ -566,7 +566,11 @@ document.querySelectorAll('#vidLinks [data-go]').forEach(b => b.onclick = () => 
 document.getElementById('vid').addEventListener('loadedmetadata', setTracks);
 // When the video finishes, return to the AOC website home page (staging address until the new site goes live)
 const HOME_URL = 'https://staging-985d-avalancheoperations.wpcomstaging.com/';
-document.getElementById('vid').addEventListener('ended', () => { location.href = HOME_URL; });
+// Pages open in a new tab from the home page, so closing this tab shows the home page again.
+// If the browser does not allow the page to close itself, load the home page in this tab instead.
+function goHome(e) { if (e) e.preventDefault(); window.close(); setTimeout(() => { location.href = HOME_URL; }, 300); }
+document.getElementById('vid').addEventListener('ended', () => goHome());
+document.getElementById('homeBtn').addEventListener('click', goHome);
 
 applyLang(); renderFilters(); renderSidebar(); initMap();
 if (location.hash === '#study-plot') tab('sp');
