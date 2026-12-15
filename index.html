@@ -601,7 +601,9 @@ function speakCue(cue) {
   synth.cancel();
   const u = new SpeechSynthesisUtterance(cue.text.replace(/\n/g, ' '));
   u.lang = LANG === 'es' ? 'es-419' : 'en-US';
-  const v = pickVoice(LANG); if (v) u.voice = v;
+  const v = pickVoice(LANG);
+  if (!v && LANG === 'es') return;   // no Spanish voice on this computer: captions only
+  if (v) u.voice = v;
   u.rate = 1.05; u.volume = vidEl.volume;
   u.onend = u.onerror = () => {
     narr.speaking = false;
