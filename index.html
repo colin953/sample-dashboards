@@ -182,9 +182,9 @@
 
 <div id="vidPage" class="page">
   <video id="vid" controls preload="metadata" playsinline>
-    <source src="Sample%20Data%20Displays.mp4?v=3" type="video/mp4">
-    <track kind="captions" srclang="en" label="English" src="captions-en.vtt?v=3" default>
-    <track kind="captions" srclang="es" label="Español" src="captions-es.vtt?v=3">
+    <source src="Sample%20Data%20Displays%20EN.mp4?v=4" type="video/mp4">
+    <track kind="captions" srclang="en" label="English" src="captions-en.vtt?v=4" default>
+    <track kind="captions" srclang="es" label="Español" src="captions-es.vtt?v=4">
   </video>
   <div id="vidLinks">
     <span data-t="tryTools">Try the sample tools:</span>
@@ -283,7 +283,7 @@ function applyLang() {
   document.getElementById('cardLang').textContent = LANG === 'en' ? 'ES' : 'EN';
   document.getElementById('satBtn').textContent = t_(satellite ? 'topo' : 'sat');
   document.getElementById('panelTitle').textContent = t_(mode === 'av' ? 'avMap' : 'obMap');
-  setSBtn(); setTracks(); if (typeof stopNarration === 'function') stopNarration();
+  setSBtn(); setTracks(); if (typeof setVidLang === 'function') setVidLang();
 }
 function setTracks() {
   const v = document.getElementById('vid'); if (!v) return;
@@ -566,7 +566,7 @@ function tab(which) {
   document.getElementById('tabOb').classList.toggle('on', which === 'obs');
   document.getElementById('tabSp').classList.toggle('on', which === 'sp');
   document.getElementById('tabVid').classList.toggle('on', which === 'vid');
-  if (which !== 'vid') { document.getElementById('vid').pause(); stopNarration(); }
+  if (which !== 'vid') document.getElementById('vid').pause();
   if (isMap) setMapMode(which);
   if (which === 'sp' && !studyDrawn) { renderStudy(); studyDrawn = true; }
   history.replaceState(null, '', {av:'#avalanches', obs:'#field-observations', sp:'#study-plot', vid:'#video'}[which]);
@@ -582,57 +582,29 @@ const HOME_URL = 'https://staging-985d-avalancheoperations.wpcomstaging.com/';
 // Pages open in a new tab from the home page, so closing this tab shows the home page again.
 // If the browser does not allow the page to close itself, load the home page in this tab instead.
 function goHome(e) { if (e) e.preventDefault(); window.close(); setTimeout(() => { location.href = HOME_URL; }, 300); }
-document.getElementById('vid').addEventListener('ended', () => { stopNarration(); goHome(); });
+document.getElementById('vid').addEventListener('ended', () => goHome());
 
-/* ---------- Narration: the browser reads each caption aloud in the chosen language ---------- */
+/* ---------- Narrated video: one recording per language (voice: Sarah, ElevenLabs) ---------- */
 const vidEl = document.getElementById('vid');
-const narr = { cue: null, speaking: false, held: false };
-const synth = window.speechSynthesis;
-function pickVoice(lang) {
-  if (!synth) return null;
-  const vs = synth.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(lang));
-  const score = v => (/natural|neural|online/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 3 : 0)
-    + (lang === 'es' && /es-(ar|cl|us|mx|419)/i.test(v.lang) ? 1 : 0) + (lang === 'en' && /en-us/i.test(v.lang) ? 1 : 0);
-  return vs.sort((a, b) => score(b) - score(a))[0] || null;
+const VID_SRC = { en: 'Sample%20Data%20Displays%20EN.mp4?v=4', es: 'Sample%20Data%20Displays%20ES.mp4?v=4' };
+let vidLang = 'en';
+// Switch to the other language's recording, starting at the same scene
+function setVidLang() {
+  if (LANG === vidLang) return;
+  const oldTr = [...vidEl.textTracks].find(t => t.language === vidLang);
+  const newTr = [...vidEl.textTracks].find(t => t.language === LANG);
+  let idx = -1;
+  if (oldTr && oldTr.cues) for (let i = 0; i < oldTr.cues.length; i++) if (oldTr.cues[i].startTime <= vidEl.currentTime) idx = i;
+  const wasPlaying = !vidEl.paused, started = vidEl.currentTime > 0;
+  vidLang = LANG;
+  vidEl.src = VID_SRC[LANG];
+  vidEl.addEventListener('loadedmetadata', () => {
+    setTracks();
+    if (started && idx >= 0 && newTr && newTr.cues && newTr.cues[idx]) vidEl.currentTime = newTr.cues[idx].startTime;
+    if (wasPlaying) vidEl.play();
+  }, { once: true });
+  vidEl.load();
 }
-function stopNarration() { if (synth) synth.cancel(); narr.speaking = false; narr.held = false; narr.cue = null; }
-function speakCue(cue) {
-  if (!synth || vidEl.muted || vidEl.volume === 0) return;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(cue.text.replace(/\n/g, ' '));
-  u.lang = LANG === 'es' ? 'es-419' : 'en-US';
-  const v = pickVoice(LANG);
-  if (!v && LANG === 'es') return;   // no Spanish voice on this computer: captions only
-  if (v) u.voice = v;
-  u.rate = 1.05; u.volume = vidEl.volume;
-  u.onend = u.onerror = () => {
-    narr.speaking = false;
-    if (narr.held) { narr.held = false; vidEl.play(); }
-  };
-  narr.speaking = true; narr.cue = cue;
-  synth.speak(u);
-}
-for (const tr of vidEl.textTracks) {
-  tr.addEventListener('cuechange', () => {
-    if (tr.mode !== 'showing' || vidEl.paused) return;
-    const c = tr.activeCues && tr.activeCues[0];
-    if (c && c !== narr.cue) speakCue(c);
-  });
-}
-// If the voice is still talking when its caption ends, wait for it before moving on
-vidEl.addEventListener('timeupdate', () => {
-  if (narr.speaking && narr.cue && !vidEl.paused && vidEl.currentTime >= narr.cue.endTime - 0.25) { narr.held = true; vidEl.pause(); }
-});
-vidEl.addEventListener('pause', () => { if (!narr.held && synth) { synth.cancel(); narr.speaking = false; narr.cue = null; } });
-vidEl.addEventListener('play', () => {
-  if (narr.held || narr.speaking) return;
-  const tr = [...vidEl.textTracks].find(t => t.mode === 'showing');
-  const c = tr && tr.activeCues && tr.activeCues[0];
-  if (c) speakCue(c);
-});
-vidEl.addEventListener('seeking', () => { if (synth) synth.cancel(); narr.speaking = false; narr.held = false; narr.cue = null; });
-vidEl.addEventListener('volumechange', () => { if (vidEl.muted || vidEl.volume === 0) { if (synth) synth.cancel(); narr.speaking = false; if (narr.held) { narr.held = false; vidEl.play(); } } });
-if (synth) synth.onvoiceschanged = () => {};
 document.getElementById('homeBtn').addEventListener('click', goHome);
 
 applyLang(); renderFilters(); renderSidebar(); initMap();
