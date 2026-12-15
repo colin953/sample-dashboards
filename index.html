@@ -418,7 +418,7 @@ function initMap() {
   const hoverable = window.matchMedia('(hover: hover)').matches;
   const pick = (layer, cb) => {
     map.on('mouseenter', layer, e => { map.getCanvas().style.cursor = 'pointer'; if (hoverable) cb(e.features[0].properties.i, false); });
-    map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+    map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; if (hoverable) { document.getElementById('card').style.display = 'none'; cardRec = null; } });
     map.on('click', layer, e => cb(e.features[0].properties.i, true));
   };
   pick('obs-circles', (id, full) => avCard(AV.find(a => a.id === id), full));
