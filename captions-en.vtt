@@ -17,8 +17,8 @@ avalanche map and field observations.
 
 4
 00:00:11.700 --> 00:00:16.700 line:88% position:50% size:90% align:center
-Weather station: the current observation
-day at a glance, with preset time ranges.
+Weather station: the current observation day at a glance.
+Pick a preset time range or choose your own dates.
 
 5
 00:00:16.700 --> 00:00:21.200 line:88% position:50% size:90% align:center
@@ -62,8 +62,8 @@ Switch to satellite imagery.
 
 14
 00:00:56.200 --> 00:01:00.700 line:88% position:50% size:90% align:center
-Filter by area, type, size, trigger, path or road
-impact. The map and dashboard update together.
+Filter by area, type, size, trigger, path or road impact.
+The map and dashboard update together.
 
 15
 00:01:00.700 --> 00:01:04.700 line:88% position:50% size:90% align:center
