@@ -167,7 +167,7 @@
   <div class="spbar">
     <label><span data-t="start">Start date</span><br><input type="date" id="sStart"></label>
     <label><span data-t="end">End date</span><br><input type="date" id="sEnd"></label>
-    <button class="csv" id="sReset" data-t="season">Whole season</button>
+    <button class="csv" id="sReset"></button>
   </div>
   <div class="bigs">
     <div class="big"><div class="lbl" data-t="bHN">New Snow (cm)</div><div class="val" id="bHN"></div></div>
@@ -224,7 +224,7 @@ const T = {
   noData:['No data','Sin datos'],
   avMap:['Avalanche Map','Mapa de avalanchas'], obMap:['Field Observations Map','Mapa de observaciones de terreno'],
   avN:['Avalanche #','Avalancha #'], fo:['Field Observation','Observación de terreno'], of:['of','de'],
-  season:['Whole season','Toda la temporada'], bHN:['New Snow (cm)','Nieve nueva (cm)'], bSWE:['Water Equivalent (mm)','Equivalente en agua (mm)'],
+  season:['Whole season','Toda la temporada'], twoWk:['Last 2 weeks','Últimas 2 semanas'], bHN:['New Snow (cm)','Nieve nueva (cm)'], bSWE:['Water Equivalent (mm)','Equivalente en agua (mm)'],
   bRain:['Rain (mm)','Lluvia (mm)'], bTmax:['Average Max Temp (°C)','Temp. máx. promedio (°C)'], bTmin:['Average Min Temp (°C)','Temp. mín. promedio (°C)'],
   cPrec:['Precipitation','Precipitación'], cHS:['Height of Snow (HS)','Altura de nieve (HS)'], cT:['Max/Min Temperature','Temperatura máx./mín.'],
   cHST:['Height of Storm (HST)','Nieve de tormenta (HST)'], spObs:['Study Plot Observations','Observaciones de la parcela de estudio'], csv:['Download CSV','Descargar CSV'],
@@ -250,6 +250,7 @@ function applyLang() {
   document.getElementById('cardLang').textContent = LANG === 'en' ? 'ES' : 'EN';
   document.getElementById('satBtn').textContent = t_(satellite ? 'topo' : 'sat');
   document.getElementById('panelTitle').textContent = t_(mode === 'av' ? 'avMap' : 'obMap');
+  setSBtn();
 }
 function setLang(l) {
   LANG = l; applyLang(); renderFilters(); renderSidebar();
@@ -448,7 +449,13 @@ document.getElementById('dReset').onclick = () => { range = {...DEF}; document.g
 const SP = DATA.study;
 const S_DEF = {start: SP[0].date, end: SP[SP.length - 1].date};
 const sStart = document.getElementById('sStart'), sEnd = document.getElementById('sEnd');
-sStart.value = S_DEF.start; sEnd.value = S_DEF.end;
+// Default: the last two weeks of completed obs; the 2026 season is the only range available
+const twoWk = (() => { const d = new Date(S_DEF.end + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 13); const s = d.toISOString().slice(0,10); return s < S_DEF.start ? S_DEF.start : s; })();
+const S_2W = {start: twoWk, end: S_DEF.end};
+[sStart, sEnd].forEach(el => { el.min = S_DEF.start; el.max = S_DEF.end; });
+sStart.value = S_2W.start; sEnd.value = S_2W.end;
+const isSeason = () => sStart.value === S_DEF.start && sEnd.value === S_DEF.end;
+const setSBtn = () => document.getElementById('sReset').textContent = t_(isSeason() ? 'twoWk' : 'season');
 Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 Chart.defaults.color = '#4b5563';
 const charts = {};
@@ -484,8 +491,12 @@ function renderStudy() {
   const COLS = COLS_();
   t.innerHTML = `<thead><tr>${COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.slice().reverse().map(r => `<tr>${COLS.map(([k]) => `<td class="${typeof r[k]==='number'?'n':''}">${cell(k, r[k]) ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
-sStart.onchange = sEnd.onchange = renderStudy;
-document.getElementById('sReset').onclick = () => { sStart.value = S_DEF.start; sEnd.value = S_DEF.end; renderStudy(); };
+sStart.onchange = sEnd.onchange = () => {
+  const c = v => v < S_DEF.start ? S_DEF.start : v > S_DEF.end ? S_DEF.end : v;
+  sStart.value = c(sStart.value || S_DEF.start); sEnd.value = c(sEnd.value || S_DEF.end);
+  if (sStart.value > sEnd.value) sStart.value = sEnd.value;
+  renderStudy(); setSBtn(); };
+document.getElementById('sReset').onclick = () => { const r = isSeason() ? S_2W : S_DEF; sStart.value = r.start; sEnd.value = r.end; renderStudy(); setSBtn(); };
 document.getElementById('csvBtn').onclick = () => {
   const q = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; };
   const COLS = COLS_();
