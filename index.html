@@ -89,6 +89,9 @@
   .datepop { display:none; position:absolute; z-index:30; left:0; margin-top:8px; width:290px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:0 10px 25px rgba(0,0,0,.15); }
   .apply { background:#111827; color:#fff; border:0; border-radius:8px; padding:8px 20px; font-size:14px; cursor:pointer; }
   /* Study plot page: mirrors the Airtable study plot dashboard */
+  #vidPage { flex-direction:column; align-items:center; padding:24px 16px; }
+  #vidPage video { width:100%; max-width:1280px; border-radius:12px; background:#0b1f2e; box-shadow:0 10px 25px rgba(0,0,0,.15); }
+  #vidPage video::cue { font-size:20px; background:rgba(0,0,0,.55); }
   #spPage { flex-direction:column; padding:16px; gap:16px; max-width:1300px; margin:0 auto; }
   .bigs { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
   .big { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; }
@@ -117,7 +120,7 @@
 <header>
   <h1><span data-t="title">Avalanche Operations Consultants · Sample Dashboards</span></h1>
   <span class="note" data-t="note">Sample data from a 2026 operation. Names and operational areas are generic.</span>
-  <div class="tabs"><button id="tabAv" class="on" data-t="tabAv">Avalanche Map</button><button id="tabOb" data-t="tabOb">Field Observations</button><button id="tabSp" data-t="tabSp">Study Plot</button></div>
+  <div class="tabs"><button id="tabAv" class="on" data-t="tabAv">Avalanche Map</button><button id="tabOb" data-t="tabOb">Field Observations</button><button id="tabSp" data-t="tabSp">Study Plot</button><button id="tabVid" data-t="tabVid">Video</button></div>
   <button class="langBtn" id="langBtn">Español</button>
 </header>
 
@@ -162,6 +165,14 @@
 <div id="recModal"><div class="sheet"><button class="ml" id="mLang">ES</button><button class="mx" id="mX" aria-label="Close">×</button><h2 id="mT"></h2><dl id="mD"></dl><div class="mphotos" id="mP"></div></div></div>
 
 <div id="lightbox"><button class="lbx" id="lbX" aria-label="Close">×</button><button class="nav" id="lbPrev" style="left:10px" aria-label="Previous">‹</button><img id="lbImg" alt=""><button class="nav" id="lbNext" style="right:10px" aria-label="Next">›</button><div class="count" id="lbCount"></div></div>
+
+<div id="vidPage" class="page">
+  <video id="vid" controls preload="metadata" playsinline>
+    <source src="Sample%20Data%20Displays.mp4" type="video/mp4">
+    <track kind="captions" srclang="en" label="English" src="captions-en.vtt" default>
+    <track kind="captions" srclang="es" label="Español" src="captions-es.vtt">
+  </video>
+</div>
 
 <div id="spPage" class="page">
   <div class="spbar">
@@ -230,6 +241,7 @@ const T = {
   cHST:['Height of Storm (HST)','Nieve de tormenta (HST)'], spObs:['Study Plot Observations','Observaciones de la parcela de estudio'], csv:['Download CSV','Descargar CSV'],
   hn:['New snow 24 h (cm)','Nieve nueva 24 h (cm)'], swe:['Water equivalent 24 h (mm)','Equivalente en agua 24 h (mm)'], rain:['Rain 24 h (mm)','Lluvia 24 h (mm)'],
   max:['Max (°C)','Máx. (°C)'], min:['Min (°C)','Mín. (°C)'],
+  tabVid:['Video','Video'],
   csvName:['Study Plot Observations Sample.csv','Observaciones Parcela de Estudio Muestra.csv'],
 };
 const t_ = k => T[k][LANG === 'en' ? 0 : 1];
@@ -250,7 +262,11 @@ function applyLang() {
   document.getElementById('cardLang').textContent = LANG === 'en' ? 'ES' : 'EN';
   document.getElementById('satBtn').textContent = t_(satellite ? 'topo' : 'sat');
   document.getElementById('panelTitle').textContent = t_(mode === 'av' ? 'avMap' : 'obMap');
-  setSBtn();
+  setSBtn(); setTracks();
+}
+function setTracks() {
+  const v = document.getElementById('vid'); if (!v) return;
+  for (const tr of v.textTracks) tr.mode = tr.language === LANG ? 'showing' : 'disabled';
 }
 function setLang(l) {
   LANG = l; applyLang(); renderFilters(); renderSidebar();
@@ -508,22 +524,29 @@ document.getElementById('csvBtn').onclick = () => {
 /* ---------- Tabs ---------- */
 let studyDrawn = false;
 function tab(which) {
-  const isMap = which !== 'sp';
-  document.getElementById('avPage').classList.toggle('on', isMap); document.getElementById('spPage').classList.toggle('on', !isMap);
+  const isMap = which === 'av' || which === 'obs';
+  document.getElementById('avPage').classList.toggle('on', isMap);
+  document.getElementById('spPage').classList.toggle('on', which === 'sp');
+  document.getElementById('vidPage').classList.toggle('on', which === 'vid');
   document.getElementById('tabAv').classList.toggle('on', which === 'av');
   document.getElementById('tabOb').classList.toggle('on', which === 'obs');
   document.getElementById('tabSp').classList.toggle('on', which === 'sp');
+  document.getElementById('tabVid').classList.toggle('on', which === 'vid');
+  if (which !== 'vid') document.getElementById('vid').pause();
   if (isMap) setMapMode(which);
-  if (!isMap && !studyDrawn) { renderStudy(); studyDrawn = true; }
-  history.replaceState(null, '', which === 'av' ? '#avalanches' : which === 'obs' ? '#field-observations' : '#study-plot');
+  if (which === 'sp' && !studyDrawn) { renderStudy(); studyDrawn = true; }
+  history.replaceState(null, '', {av:'#avalanches', obs:'#field-observations', sp:'#study-plot', vid:'#video'}[which]);
 }
 document.getElementById('tabAv').onclick = () => tab('av');
 document.getElementById('tabOb').onclick = () => tab('obs');
 document.getElementById('tabSp').onclick = () => tab('sp');
+document.getElementById('tabVid').onclick = () => tab('vid');
+document.getElementById('vid').addEventListener('loadedmetadata', setTracks);
 
 applyLang(); renderFilters(); renderSidebar(); initMap();
 if (location.hash === '#study-plot') tab('sp');
 else if (location.hash === '#field-observations') tab('obs');
+else if (location.hash === '#video') tab('vid');
 </script>
 </body>
 </html>

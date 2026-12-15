@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.700 line:90% align:center
+Plataformas de datos de avalanchas, clima y manto nivoso, hechas para su operación.
+
+2
+00:00:03.700 --> 00:00:07.700 line:90% align:center
+Datos reales de una operación de 2026, con nombres genéricos para personas, áreas y pistas.
+
+3
+00:00:07.700 --> 00:00:11.700 line:90% align:center
+Cuatro herramientas: estación meteorológica, parcela de estudio, mapa de avalanchas y observaciones de terreno.
+
+4
+00:00:11.700 --> 00:00:16.700 line:90% align:center
+Estación meteorológica: el día de observación actual de un vistazo, con rangos de tiempo predefinidos.
+
+5
+00:00:16.700 --> 00:00:21.200 line:90% align:center
+Rosa de los vientos para cualquier rango de tiempo, por velocidad promedio o ráfaga.
+
+6
+00:00:21.200 --> 00:00:25.700 line:90% align:center
+Temperatura, viento, precipitación y presión en el tiempo, más una tabla de lecturas con descarga CSV.
+
+7
+00:00:25.700 --> 00:00:30.200 line:90% align:center
+Parcela de estudio: abre con las últimas dos semanas de observaciones manuales.
+
+8
+00:00:30.200 --> 00:00:34.700 line:90% align:center
+Un clic muestra toda la temporada: nieve nueva, equivalente en agua, lluvia, altura de nieve y temperaturas.
+
+9
+00:00:34.700 --> 00:00:38.700 line:90% align:center
+Todas las observaciones en una tabla, listas para descargar.
+
+10
+00:00:38.700 --> 00:00:43.200 line:90% align:center
+Mapa de avalanchas: todas las avalanchas de la temporada sobre terreno 3D.
+
+11
+00:00:43.200 --> 00:00:47.200 line:90% align:center
+Gire e incline el mapa para ver el terreno desde cualquier ángulo.
+
+12
+00:00:47.200 --> 00:00:51.200 line:90% align:center
+Cambie a imagen satelital.
+
+13
+00:00:51.200 --> 00:00:55.700 line:90% align:center
+Filtre por área, tipo, tamaño, gatillo, senda o efecto en el camino. El mapa y el panel se actualizan juntos.
+
+14
+00:00:55.700 --> 00:00:59.700 line:90% align:center
+Pase el mouse sobre una avalancha para ver su registro de un vistazo.
+
+15
+00:00:59.700 --> 00:01:04.700 line:90% align:center
+Haga clic para abrir el registro completo: tamaño, terreno, corona, niveles de peligro y comentarios.
+
+16
+00:01:04.700 --> 00:01:08.200 line:90% align:center
+Las fotos son parte del registro.
+
+17
+00:01:08.200 --> 00:01:11.700 line:90% align:center
+Abra cualquier foto en tamaño completo.
+
+18
+00:01:11.700 --> 00:01:16.200 line:90% align:center
+Un botón cambia cada registro, y toda la página, entre inglés y español.
+
+19
+00:01:16.200 --> 00:01:19.700 line:90% align:center
+También cambian las etiquetas, los filtros y el panel.
+
+20
+00:01:19.700 --> 00:01:23.700 line:90% align:center
+Observaciones de terreno: cada salida en su propio mapa, con filtro de fechas.
+
+21
+00:01:23.700 --> 00:01:28.700 line:90% align:center
+Cada registro incluye la ubicación, el peligro pronosticado y observado, y notas de clima y manto nivoso.
+
+22
+00:01:28.700 --> 00:01:32.700 line:90% align:center
+Además de avalanchas vistas, itinerario, comentarios y fotos.
+
+23
+00:01:32.700 --> 00:01:37.500 line:90% align:center
+Desarrollado y respaldado por Avalanche Operations Consultants.
+
