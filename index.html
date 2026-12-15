@@ -287,7 +287,7 @@ function applyLang() {
 }
 function setTracks() {
   const v = document.getElementById('vid'); if (!v) return;
-  for (const tr of v.textTracks) tr.mode = tr.language === LANG ? 'showing' : 'disabled';
+  for (const tr of v.textTracks) tr.mode = tr.language === LANG ? 'showing' : 'hidden';
 }
 function setLang(l) {
   LANG = l; applyLang(); renderFilters(); renderSidebar();
