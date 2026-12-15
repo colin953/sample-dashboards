@@ -543,6 +543,9 @@ document.getElementById('tabOb').onclick = () => tab('obs');
 document.getElementById('tabSp').onclick = () => tab('sp');
 document.getElementById('tabVid').onclick = () => tab('vid');
 document.getElementById('vid').addEventListener('loadedmetadata', setTracks);
+// When the video finishes, return to the AOC website home page (staging address until the new site goes live)
+const HOME_URL = 'https://staging-985d-avalancheoperations.wpcomstaging.com/';
+document.getElementById('vid').addEventListener('ended', () => { location.href = HOME_URL; });
 
 applyLang(); renderFilters(); renderSidebar(); initMap();
 if (location.hash === '#study-plot') tab('sp');
