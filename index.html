@@ -394,7 +394,20 @@ function obsCard(o, full) { full ? showModal(obsRec(o)) : showRec(obsRec(o)); }
 
 let map = null;
 const gj = (list, kind) => ({type:'FeatureCollection', features: list.map((o,i) => ({type:'Feature', properties:{i: kind==='av' ? o.id : i}, geometry:{type:'Point', coordinates:[o.lon,o.lat]}}))});
+// Hide base-map labels that name the real operation (e.g. "Lodge Baguales", "Cerro Baguales")
+function hideRealNames() {
+  const hasName = ['in', 'baguales', ['downcase', ['concat',
+    ['to-string', ['get', 'name']], ['to-string', ['get', 'name_en']], ['to-string', ['get', 'name_es']]]]];
+  for (const l of map.getStyle().layers) {
+    if (l.type !== 'symbol' || !l.source || l.source === 'obs' || l.source === 'fobs') continue;
+    try {
+      const f = map.getFilter(l.id);
+      map.setFilter(l.id, f ? ['all', f, ['!', hasName]] : ['!', hasName]);
+    } catch (e) { /* layer uses an older filter format; leave it */ }
+  }
+}
 function addLayers() {
+  hideRealNames();
   if (!map.getSource('mapbox-dem')) map.addSource('mapbox-dem', {type:'raster-dem', url:'mapbox://mapbox.terrain-rgb', tileSize:256, maxzoom:14});
   map.setTerrain({source:'mapbox-dem', exaggeration:2});
   if (!map.getLayer('sky')) map.addLayer({id:'sky', type:'sky', paint:{'sky-type':'atmosphere','sky-atmosphere-sun-intensity':10}});
