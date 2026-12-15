@@ -55,6 +55,14 @@
   #recModal dl div.txt dd { white-space:pre-line; line-height:1.55; }
   #recModal .mphotos { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:20px; }
   #recModal .mphotos img { width:100%; height:170px; object-fit:cover; border-radius:8px; cursor:zoom-in; background:#e5e7eb; }
+  @media (max-width:1750px) { header .note { display:none; } }
+  header { flex-wrap:nowrap; }
+  header h1 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  header button, header a { white-space:nowrap; }
+  header .tabs { flex-shrink:0; }
+  header .homeBtn { margin-left:auto; border:1px solid #1f6f8b; background:#1f6f8b; color:#fff; border-radius:8px; padding:6px 12px; font-size:14px; text-decoration:none; }
+  header .homeBtn:hover { background:#185a71; }
+  header .homeBtn + .langBtn { margin-left:0; }
   header .langBtn { margin-left:auto; border:1px solid #d1d5db; background:#fff; border-radius:8px; padding:6px 12px; font-size:14px; cursor:pointer; }
   .photos { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
   .photos img { width:100%; height:64px; object-fit:cover; border-radius:6px; cursor:zoom-in; background:#e5e7eb; }
@@ -126,6 +134,7 @@
   <h1><span data-t="title">Avalanche Operations Consultants · Sample Dashboards</span></h1>
   <span class="note" data-t="note">Sample data from a 2026 operation. Names and operational areas are generic.</span>
   <div class="tabs"><button id="tabAv" class="on" data-t="tabAv">Avalanche Map</button><button id="tabOb" data-t="tabOb">Field Observations</button><button id="tabSp" data-t="tabSp">Study Plot</button><button id="tabVid" data-t="tabVid">Video</button></div>
+  <a class="homeBtn" id="homeBtn" href="https://staging-985d-avalancheoperations.wpcomstaging.com/" data-t="home">← Home page</a>
   <button class="langBtn" id="langBtn">Español</button>
 </header>
 
@@ -253,7 +262,7 @@ const T = {
   cHST:['Height of Storm (HST)','Nieve de tormenta (HST)'], spObs:['Study Plot Observations','Observaciones de la parcela de estudio'], csv:['Download CSV','Descargar CSV'],
   hn:['New snow 24 h (cm)','Nieve nueva 24 h (cm)'], swe:['Water equivalent 24 h (mm)','Equivalente en agua 24 h (mm)'], rain:['Rain 24 h (mm)','Lluvia 24 h (mm)'],
   max:['Max (°C)','Máx. (°C)'], min:['Min (°C)','Mín. (°C)'],
-  tabVid:['Video','Video'], tryTools:['Try the sample tools:','Pruebe las herramientas de muestra:'], lnkWs:['Weather Station','Estación meteorológica'],
+  tabVid:['Video','Video'], home:['← Home page','← Inicio'], tryTools:['Try the sample tools:','Pruebe las herramientas de muestra:'], lnkWs:['Weather Station','Estación meteorológica'],
   csvName:['Study Plot Observations Sample.csv','Observaciones Parcela de Estudio Muestra.csv'],
 };
 const t_ = k => T[k][LANG === 'en' ? 0 : 1];
