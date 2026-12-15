@@ -91,7 +91,11 @@
   /* Study plot page: mirrors the Airtable study plot dashboard */
   #vidPage { flex-direction:column; align-items:center; padding:24px 16px; }
   #vidPage { padding:12px 16px; }
-  #vidPage video { width:auto; max-width:min(1280px,100%); max-height:calc(100vh - 100px); border-radius:12px; background:#0b1f2e; box-shadow:0 10px 25px rgba(0,0,0,.15); }
+  #vidPage video { width:auto; max-width:min(1280px,100%); max-height:calc(100vh - 160px); border-radius:12px; background:#0b1f2e; box-shadow:0 10px 25px rgba(0,0,0,.15); }
+  #vidLinks { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; margin-top:14px; }
+  #vidLinks span { font-size:15px; color:#374151; font-weight:500; margin-right:4px; }
+  #vidLinks a, #vidLinks button { border:1px solid #1f6f8b; background:#1f6f8b; color:#fff; border-radius:8px; padding:9px 16px; font-size:15px; cursor:pointer; text-decoration:none; font-family:inherit; }
+  #vidLinks a:hover, #vidLinks button:hover { background:#185a71; }
   #vidPage video::cue { font-size:20px; background:rgba(0,0,0,.55); }
   #spPage { flex-direction:column; padding:16px; gap:16px; max-width:1300px; margin:0 auto; }
   .bigs { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
@@ -173,6 +177,13 @@
     <track kind="captions" srclang="en" label="English" src="captions-en.vtt" default>
     <track kind="captions" srclang="es" label="Español" src="captions-es.vtt">
   </video>
+  <div id="vidLinks">
+    <span data-t="tryTools">Try the sample tools:</span>
+    <a href="https://colin953.github.io/weather-station-demo/" data-t="lnkWs">Weather Station</a>
+    <button data-go="sp" data-t="tabSp">Study Plot</button>
+    <button data-go="av" data-t="tabAv">Avalanche Map</button>
+    <button data-go="obs" data-t="tabOb">Field Observations</button>
+  </div>
 </div>
 
 <div id="spPage" class="page">
@@ -242,7 +253,7 @@ const T = {
   cHST:['Height of Storm (HST)','Nieve de tormenta (HST)'], spObs:['Study Plot Observations','Observaciones de la parcela de estudio'], csv:['Download CSV','Descargar CSV'],
   hn:['New snow 24 h (cm)','Nieve nueva 24 h (cm)'], swe:['Water equivalent 24 h (mm)','Equivalente en agua 24 h (mm)'], rain:['Rain 24 h (mm)','Lluvia 24 h (mm)'],
   max:['Max (°C)','Máx. (°C)'], min:['Min (°C)','Mín. (°C)'],
-  tabVid:['Video','Video'],
+  tabVid:['Video','Video'], tryTools:['Try the sample tools:','Pruebe las herramientas de muestra:'], lnkWs:['Weather Station','Estación meteorológica'],
   csvName:['Study Plot Observations Sample.csv','Observaciones Parcela de Estudio Muestra.csv'],
 };
 const t_ = k => T[k][LANG === 'en' ? 0 : 1];
@@ -542,6 +553,7 @@ document.getElementById('tabAv').onclick = () => tab('av');
 document.getElementById('tabOb').onclick = () => tab('obs');
 document.getElementById('tabSp').onclick = () => tab('sp');
 document.getElementById('tabVid').onclick = () => tab('vid');
+document.querySelectorAll('#vidLinks [data-go]').forEach(b => b.onclick = () => { tab(b.dataset.go); window.scrollTo(0, 0); });
 document.getElementById('vid').addEventListener('loadedmetadata', setTracks);
 // When the video finishes, return to the AOC website home page (staging address until the new site goes live)
 const HOME_URL = 'https://staging-985d-avalancheoperations.wpcomstaging.com/';
