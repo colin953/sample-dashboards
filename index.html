@@ -207,7 +207,7 @@
   </video>
   <div id="vidLinks">
     <span data-t="tryTools">Try the sample tools:</span>
-    <a href="https://colin953.github.io/weather-station-demo/" data-t="lnkWs">Weather Station</a>
+    <a id="lnkWs" href="https://colin953.github.io/weather-station-demo/" data-t="lnkWs">Weather Station</a>
     <button data-go="sp" data-t="tabSp">Study Plot</button>
     <button data-go="av" data-t="tabAv">Avalanche Map</button>
     <button data-go="obs" data-t="tabOb">Field Observations</button>
@@ -382,6 +382,10 @@ function applyLang() {
   document.getElementById('satBtn').textContent = t_(satellite ? 'topo' : 'sat');
   document.getElementById('panelTitle').textContent = t_(mode === 'av' ? 'avMap' : 'obMap');
   setSBtn(); setTracks(); if (typeof setVidLang === 'function') setVidLang();
+  // Keep the chosen language in the address and pass it on to the home page and the weather station demo
+  const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u);
+  document.getElementById('homeBtn').href = HOME_URL + (LANG === 'es' ? 'es/' : '');
+  document.getElementById('lnkWs').href = 'https://colin953.github.io/weather-station-demo/?lang=' + LANG;
 }
 function setTracks() {
   const v = document.getElementById('vid'); if (!v) return;
@@ -853,7 +857,9 @@ document.getElementById('vid').addEventListener('loadedmetadata', setTracks);
 const HOME_URL = 'https://staging-985d-avalancheoperations.wpcomstaging.com/';
 // Pages open in a new tab from the home page, so closing this tab shows the home page again.
 // If the browser does not allow the page to close itself, load the home page in this tab instead.
-function goHome(e) { if (e) e.preventDefault(); window.close(); setTimeout(() => { location.href = HOME_URL; }, 300); }
+// The home page in the visitor's language (Spanish pages live under /es/)
+const homeUrl = () => HOME_URL + (LANG === 'es' ? 'es/' : '');
+function goHome(e) { if (e) e.preventDefault(); window.close(); setTimeout(() => { location.href = homeUrl(); }, 300); }
 document.getElementById('vid').addEventListener('ended', () => goHome());
 
 /* ---------- Narrated video: one recording per language (voice: Sarah, ElevenLabs) ---------- */
@@ -879,6 +885,8 @@ function setVidLang() {
 }
 document.getElementById('homeBtn').addEventListener('click', goHome);
 
+// The website's language button sends ?lang=es or ?lang=en
+if (new URLSearchParams(location.search).get('lang') === 'es') LANG = 'es';
 applyLang(); renderFilters(); renderSidebar(); initMap();
 if (location.hash === '#study-plot') tab('sp');
 else if (location.hash === '#field-observations') tab('obs');
